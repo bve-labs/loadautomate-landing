@@ -1,38 +1,36 @@
-# LoadAutomate Landing Page
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-A modern, responsive landing page for LoadAutomate - AI-powered document processing service.
+## Getting Started
 
-## Features
+First, run the development server:
 
-- Glassmorphism design with modern UI/UX
-- Responsive design for all devices
-- Interactive FAQ section
-- Pricing tiers
-- Waitlist signup form
-- Smooth animations and transitions
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
+```
 
-## Tech Stack
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-- HTML5
-- CSS3 (Tailwind CSS via CDN)
-- Vanilla JavaScript
-- Font Awesome icons
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-## Development
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-1. Clone this repository
-2. Open `index.html` in your browser
-3. Or use a local server like Live Server extension
+## Learn More
 
-## Deployment
+To learn more about Next.js, take a look at the following resources:
 
-This is a static site that can be deployed to:
-- GitHub Pages
-- Netlify
-- Vercel
-- AWS S3
-- Any static hosting service
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-## License
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-All rights reserved - BVE Labs
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
