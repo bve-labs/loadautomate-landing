@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LoadAutomate — Lean Azure Serverless Architecture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg1:#f8fafc;
+    --bg2:#eef2f7;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --stroke:#cbd5e1;
+    --shadow:0 4px 20px rgba(15,23,42,.08);
+    --pill:#ffffff;
+    --accent:#3b82f6;
+  }
+  
+  *{box-sizing:border-box}
+  
+  body{
+    margin:0; 
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    color:var(--ink);
+    background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
+    min-height:100vh;
+  }
+  
+  .wrap{
+    max-width:1400px;
+    margin:40px auto;
+    padding:0 20px;
+    position:relative;
+  }
+  
+  h1{
+    font-size:clamp(24px, 4vw, 36px);
+    font-weight:700;
+    margin:0 0 8px;
+    text-align:center;
+    background: linear-gradient(135deg, var(--ink) 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .sub{
+    color:var(--muted);
+    text-align:center;
+    margin-bottom:32px;
+    font-size:16px;
+    line-height:1.5;
+    max-width:800px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+  
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));
+    gap:24px;
+    position:relative;
+    margin-bottom:32px;
+  }
+  
+  .lane{
+    background:var(--pill);
+    border:1px solid var(--stroke);
+    border-radius:20px;
+    padding:24px 20px;
+    box-shadow:var(--shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  
+  .lane:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 32px rgba(15,23,42,.12);
+  }
+  
+  .lane h2{
+    font-size:20px;
+    font-weight:600;
+    margin:0 0 6px;
+    text-align:center;
+    color:var(--ink);
+  }
+  
+  .lane .muted{
+    color:var(--muted);
+    font-size:14px;
+    text-align:center;
+    margin-bottom:20px;
+    font-weight:500;
+  }
+  
+  .card{
+    background:#fff;
+    border:1px solid var(--stroke);
+    border-radius:16px;
+    padding:16px;
+    margin:12px 0;
+    box-shadow:0 2px 8px rgba(15,23,42,.04);
+    position:relative;
+    transition: all 0.2s ease;
+  }
+  
+  .card:hover{
+    transform:translateY(-1px);
+    box-shadow:0 4px 16px rgba(15,23,42,.08);
+    border-color:var(--accent);
+  }
+  
+  .card .t{
+    font-weight:600;
+    margin-bottom:6px;
+    color:var(--ink);
+    font-size:15px;
+  }
+  
+  .card .s{
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.4;
+  }
+  
+  .legend{
+    margin-top:20px;
+    background:linear-gradient(135deg, #fff 0%, #f8fafc 100%);
+    border:1px solid var(--stroke);
+    border-radius:16px;
+    padding:20px 24px;
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.6;
+    box-shadow:var(--shadow);
+  }
+  
+  /* Connection anchors */
+  .anchor{
+    position:absolute;
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:var(--accent);
+    border:2px solid #fff;
+    box-shadow:0 2px 4px rgba(0,0,0,.1);
+    z-index:10;
+  }
+  
+  .fromR{right:-6px;top:50%;transform:translateY(-50%)}
+  .toL{left:-6px;top:50%;transform:translateY(-50%)}
+  .fromB{left:50%;bottom:-6px;transform:translateX(-50%)}
+  .toT{left:50%;top:-6px;transform:translateX(-50%)}
+  
+  svg#lineLayer{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    z-index:1;
+  }
+  
+  .flow-arrow{
+    stroke:var(--accent);
+    stroke-width:2.5;
+    fill:none;
+    opacity:0.8;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.1));
+  }
+  
+  .flow-label{
+    fill:var(--muted);
+    font-size:11px;
+    font-weight:500;
+    text-anchor:middle;
+    dominant-baseline:middle;
+  }
+  
+  @media (max-width: 1000px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    
+    h1 {
+      font-size: 28px;
+    }
+    
+    .sub {
+      font-size: 14px;
+    }
+    
+    .wrap {
+      padding: 0 16px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>LoadAutomate — Lean Azure Serverless Architecture</h1>
+    <div class="sub">Low-overhead OCR pipeline for SMB invoice/document processing • ~85% gross margin at scale</div>
+
+    <div class="grid">
+      <!-- Lane 1: Client & Identity -->
+      <div class="lane">
+        <h2>Client & Identity</h2>
+        <div class="muted">Next.js • Supabase Auth</div>
+
+        <div class="card" id="webapp">
+          <div class="t">Web App (Next.js)</div>
+          <div class="s">Upload UI • Status dashboard</div>
+          <span class="anchor fromR"></span>
+        </div>
+
+        <div class="card" id="auth">
+          <div class="t">Supabase Auth</div>
+          <div class="s">Email/OTP • RBAC • Org/Team</div>
+        </div>
+
+        <div class="card" id="stripe">
+          <div class="t">Stripe Billing</div>
+          <div class="s">Plans • Usage-based metering (future)</div>
+        </div>
+
+        <div class="card" id="custstore">
+          <div class="t">Customer Storage Option</div>
+          <div class="s">Bring-your-own Blob/S3 (Enterprise)</div>
+          <span class="anchor toL"></span>
+        </div>
+      </div>
+
+      <!-- Lane 2: Serverless Core -->
+      <div class="lane">
+        <h2>Serverless Core</h2>
+        <div class="muted">Azure Functions • Event Grid • Queue</div>
+
+        <div class="card" id="upload">
+          <div class="t">Upload API (Azure Functions)</div>
+          <div class="s">Presigned URL • Input validation</div>
+          <span class="anchor toL"></span>
+          <span class="anchor fromR"></span>
+          <span class="anchor fromB"></span>
+        </div>
+
+        <div class="card" id="eventgrid">
+          <div class="t">Event Grid</div>
+          <div class="s">BlobCreated → enqueue job</div>
+          <span class="anchor fromB"></span>
+        </div>
+
+        <div class="card" id="queue">
+          <div class="t">Queue (Storage Queue)</div>
+          <div class="s">Backpressure friendly • retries</div>
+          <span class="anchor toT"></span>
+          <span class="anchor fromB"></span>
+        </div>
+
+        <div class="card" id="worker">
+          <div class="t">Worker (Function Consumption)</div>
+          <div class="s">Calls Doc Intelligence • parses • saves JSON</div>
+          <span class="anchor toT"></span>
+          <span class="anchor fromR"></span>
+          <span class="anchor fromB"></span>
+        </div>
+
+        <div class="card" id="webhooks">
+          <div class="t">Webhooks & Notifications</div>
+          <div class="s">Status updates • email/webhook callbacks</div>
+          <span class="anchor toT"></span>
+          <span class="anchor fromR"></span>
+        </div>
+      </div>
+
+      <!-- Lane 3: AI + Data Layer -->
+      <div class="lane">
+        <h2>AI + Data Layer</h2>
+        <div class="muted">Azure AI Doc Intelligence • Storage • DB</div>
+
+        <div class="card" id="blob">
+          <div class="t">Azure Blob Storage</div>
+          <div class="s">Encrypted at rest • lifecycle policies</div>
+          <span class="anchor toL"></span>
+          <span class="anchor fromB"></span>
+        </div>
+
+        <div class="card" id="docint">
+          <div class="t">Azure AI Document Intelligence</div>
+          <div class="s">Prebuilt Invoice/Receipt/PO • Custom models later</div>
+          <span class="anchor toT"></span>
+          <span class="anchor fromB"></span>
+        </div>
+
+        <div class="card" id="json">
+          <div class="t">Structured Results (JSON)</div>
+          <div class="s">Normalized schema • versioned</div>
+          <span class="anchor toT"></span>
+          <span class="anchor fromB"></span>
+        </div>
+
+        <div class="card" id="db">
+          <div class="t">Database</div>
+          <div class="s">Supabase Postgres • (alt) Cosmos DB</div>
+          <span class="anchor toT"></span>
+        </div>
+
+        <div class="card" id="insights">
+          <div class="t">App Insights + Log Analytics</div>
+          <div class="s">Metrics • traces • cost per doc</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <strong>Data Flow:</strong> Web upload → Blob → Event Grid → Queue → Worker → AI Doc Intelligence → JSON → DB → Webhooks/UI<br>
+      <strong>Security:</strong> Key Vault • Managed Identities • Private Links • TLS 1.2+ • 7–30d retention
+    </div>
+
+    <svg id="lineLayer"></svg>
+  </div>
+
+<script>
+function getElementPosition(el, side) {
+  const rect = el.getBoundingClientRect();
+  const containerRect = document.querySelector('.wrap').getBoundingClientRect();
+  
+  let x, y;
+  
+  switch(side) {
+    case 'left':
+      x = rect.left;
+      y = rect.top + rect.height / 2;
+      break;
+    case 'right':
+      x = rect.right;
+      y = rect.top + rect.height / 2;
+      break;
+    case 'top':
+      x = rect.left + rect.width / 2;
+      y = rect.top;
+      break;
+    case 'bottom':
+      x = rect.left + rect.width / 2;
+      y = rect.bottom;
+      break;
+    default:
+      x = rect.left + rect.width / 2;
+      y = rect.top + rect.height / 2;
+  }
+  
+  return {
+    x: x - containerRect.left,
+    y: y - containerRect.top
+  };
+}
+
+function createSmoothPath(start, end) {
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  
+  // Create a smooth curve
+  const cp1x = start.x + dx * 0.4;
+  const cp1y = start.y;
+  const cp2x = end.x - dx * 0.4;
+  const cp2y = end.y;
+  
+  return `M ${start.x},${start.y} C ${cp1x},${cp1y} ${cp2x},${cp2y} ${end.x},${end.y}`;
+}
+
+function drawConnections() {
+  const svg = document.getElementById('lineLayer');
+  const container = document.querySelector('.wrap');
+  
+  // Set SVG dimensions
+  svg.setAttribute('width', container.clientWidth);
+  svg.setAttribute('height', container.clientHeight);
+  
+  // Clear existing content and add arrow marker
+  svg.innerHTML = `
+    <defs>
+      <marker id="arrowhead" markerWidth="10" markerHeight="7" 
+              refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#3b82f6" />
+      </marker>
+    </defs>
+  `;
+  
+  // Define connections
+  const connections = [
+    { from: 'webapp', fromSide: 'right', to: 'upload', toSide: 'left', label: 'Upload Request' },
+    { from: 'upload', fromSide: 'right', to: 'blob', toSide: 'left', label: 'Store File' },
+    { from: 'blob', fromSide: 'bottom', to: 'eventgrid', toSide: 'bottom', label: 'BlobCreated' },
+    { from: 'eventgrid', fromSide: 'bottom', to: 'queue', toSide: 'top', label: 'Enqueue' },
+    { from: 'queue', fromSide: 'bottom', to: 'worker', toSide: 'top', label: 'Process' },
+    { from: 'worker', fromSide: 'right', to: 'docint', toSide: 'left', label: 'Analyze' },
+    { from: 'docint', fromSide: 'bottom', to: 'json', toSide: 'top', label: 'Extract' },
+    { from: 'json', fromSide: 'bottom', to: 'db', toSide: 'top', label: 'Store' },
+    { from: 'worker', fromSide: 'bottom', to: 'webhooks', toSide: 'top', label: 'Notify' },
+    { from: 'webhooks', fromSide: 'right', to: 'custstore', toSide: 'left', label: 'Callback' }
+  ];
+  
+  // Draw each connection
+  connections.forEach(conn => {
+    const fromEl = document.getElementById(conn.from);
+    const toEl = document.getElementById(conn.to);
+    
+    if (!fromEl || !toEl) return;
+    
+    const start = getElementPosition(fromEl, conn.fromSide);
+    const end = getElementPosition(toEl, conn.toSide);
+    
+    // Create path element
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', createSmoothPath(start, end));
+    path.setAttribute('class', 'flow-arrow');
+    path.setAttribute('marker-end', 'url(#arrowhead)');
+    svg.appendChild(path);
+    
+    // Add label if specified
+    if (conn.label && window.innerWidth > 768) {
+      const midX = (start.x + end.x) / 2;
+      const midY = (start.y + end.y) / 2 - 8;
+      
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', midX);
+      text.setAttribute('y', midY);
+      text.setAttribute('class', 'flow-label');
+      text.textContent = conn.label;
+      svg.appendChild(text);
+    }
+  });
+}
+
+// Initialize and handle resize
+window.addEventListener('load', drawConnections);
+window.addEventListener('resize', () => {
+  setTimeout(drawConnections, 100);
+});
+</script>
+</body>
+</html>

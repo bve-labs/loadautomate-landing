@@ -1,0 +1,225 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LoadAutomate — Lean Azure Serverless Architecture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg1:#f8fafc;
+    --bg2:#eef2f7;
+    --ink:#0f172a;
+    --muted:#334155;
+    --stroke:#d0d7e2;
+    --shadow:0 6px 24px rgba(15,23,42,.08);
+    --pill:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color:var(--ink);
+    background: linear-gradient(180deg,var(--bg1),var(--bg2));
+  }
+  .wrap{max-width:1200px;margin:40px auto;padding:0 20px;position:relative}
+  h1{font-size:32px;margin:6px 0 4px;text-align:center}
+  .sub{color:var(--muted);text-align:center;margin-bottom:24px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;position:relative}
+  .lane{background:var(--pill);border:1px solid var(--stroke);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+  .lane h2{font-size:18px;margin:0 0 8px;text-align:center}
+  .lane .muted{color:var(--muted);font-size:13px;text-align:center;margin-bottom:12px}
+  .card{background:#fff;border:1px solid var(--stroke);border-radius:16px;padding:14px 14px 10px;margin:14px 0;box-shadow:var(--shadow);position:relative}
+  .card .t{font-weight:600;margin-bottom:6px}
+  .card .s{color:var(--muted);font-size:13px}
+  .legend{margin-top:16px;background:#fff;border:1px solid var(--stroke);border-radius:14px;padding:10px 14px;color:var(--muted)}
+  /* anchor dots so arrows can attach cleanly */
+  .anchor{position:absolute;width:10px;height:10px;border-radius:50%;background:#64748b}
+  .fromR{right:-5px;top:50%;transform:translateY(-50%)}
+  .toL{left:-5px;top:50%;transform:translateY(-50%)}
+  .fromB{left:50%;bottom:-5px;transform:translateX(-50%)}
+  .toT{left:50%;top:-5px;transform:translateX(-50%)}
+  svg#lineLayer{position:absolute;inset:0;pointer-events:none}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>LoadAutomate — Lean Azure Serverless Architecture</h1>
+    <div class="sub">Low‑overhead OCR pipeline for SMB invoice/document processing • ~85% gross margin at scale</div>
+
+    <div class="grid">
+      <!-- Lane 1 -->
+      <div class="lane">
+        <h2>Client &amp; Identity</h2>
+        <div class="muted">Next.js • Supabase Auth</div>
+
+        <div class="card" id="webapp">
+          <div class="t">Web App (Next.js)</div>
+          <div class="s">Upload UI • Status dashboard</div>
+          <span class="anchor fromR"></span>
+        </div>
+
+        <div class="card" id="auth">
+          <div class="t">Supabase Auth</div>
+          <div class="s">Email/OTP • RBAC • Org/Team</div>
+        </div>
+
+        <div class="card" id="stripe">
+          <div class="t">Stripe Billing</div>
+          <div class="s">Plans • Usage-based metering (future)</div>
+        </div>
+
+        <div class="card" id="custstore">
+          <div class="t">Customer Storage Option</div>
+          <div class="s">Bring-your-own Blob/S3 (Enterprise)</div>
+          <span class="anchor toL"></span>
+        </div>
+      </div>
+
+      <!-- Lane 2 -->
+      <div class="lane">
+        <h2>Serverless Core</h2>
+        <div class="muted">Azure Functions • Event Grid • Queue</div>
+
+        <div class="card" id="upload">
+          <div class="t">Upload API (Azure Functions)</div>
+          <div class="s">Presigned URL • Input validation</div>
+          <span class="anchor toL"></span>
+          <span class="anchor fromR"></span>
+          <span class="anchor fromB"></span>
+        </div>
+
+        <div class="card" id="eventgrid">
+          <div class="t">Event Grid</div>
+          <div class="s">BlobCreated → enqueue job</div>
+          <span class="anchor fromB"></span>
+        </div>
+
+        <div class="card" id="queue">
+          <div class="t">Queue (Storage Queue)</div>
+          <div class="s">Backpressure friendly • retries</div>
+          <span class="anchor toT"></span>
+          <span class="anchor fromB"></span>
+        </div>
+
+        <div class="card" id="worker">
+          <div class="t">Worker (Function Consumption)</div>
+          <div class="s">Calls Doc Intelligence • parses • saves JSON</div>
+          <span class="anchor toT"></span>
+          <span class="anchor fromR"></span>
+          <span class="anchor fromB"></span>
+        </div>
+
+        <div class="card" id="webhooks">
+          <div class="t">Webhooks &amp; Notifications</div>
+          <div class="s">Status updates • email/webhook callbacks</div>
+          <span class="anchor toT"></span>
+          <span class="anchor fromR"></span>
+        </div>
+      </div>
+
+      <!-- Lane 3 -->
+      <div class="lane">
+        <h2>AI + Data Layer</h2>
+        <div class="muted">Azure AI Doc Intelligence • Storage • DB</div>
+
+        <div class="card" id="blob">
+          <div class="t">Azure Blob Storage</div>
+          <div class="s">Encrypted at rest • lifecycle policies</div>
+          <span class="anchor toL"></span>
+          <span class="anchor fromB"></span>
+        </div>
+
+        <div class="card" id="docint">
+          <div class="t">Azure AI Document Intelligence</div>
+          <div class="s">Prebuilt Invoice/Receipt/PO • Custom models later</div>
+          <span class="anchor toT"></span>
+          <span class="anchor fromB"></span>
+        </div>
+
+        <div class="card" id="json">
+          <div class="t">Structured Results (JSON)</div>
+          <div class="s">Normalized schema • versioned</div>
+          <span class="anchor toT"></span>
+          <span class="anchor fromB"></span>
+        </div>
+
+        <div class="card" id="db">
+          <div class="t">Database</div>
+          <div class="s">Supabase Postgres • (alt) Cosmos DB</div>
+          <span class="anchor toT"></span>
+        </div>
+
+        <div class="card" id="insights">
+          <div class="t">App Insights + Log Analytics</div>
+          <div class="s">Metrics • traces • cost per doc</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      Flow: Web upload → Blob → Event Grid → Queue → Worker → AI Doc Intelligence → JSON → DB → Webhooks/UI. 
+      Security: Key Vault • Managed Identities • Private Links • TLS 1.2+ • 7–30d retention.
+    </div>
+
+    <svg id="lineLayer"></svg>
+  </div>
+
+<script>
+function pos(el, side){
+  const r = el.getBoundingClientRect();
+  const s = side;
+  const page = document.querySelector('.wrap').getBoundingClientRect();
+  const x = (s==='left')? r.left : (s==='right'? r.right : r.left + r.width/2);
+  const y = (s==='top')? r.top : (s==='bottom'? r.bottom : r.top + r.height/2);
+  return { x: x - page.left + window.scrollX, y: y - page.top + window.scrollY };
+}
+function pathCurve(a, b){
+  const dx = Math.abs(b.x - a.x);
+  const c1x = a.x + dx*0.35;
+  const c2x = b.x - dx*0.35;
+  return `M ${a.x},${a.y} C ${c1x},${a.y} ${c2x},${b.y} ${b.x},${b.y}`;
+}
+function draw(){
+  const svg = document.getElementById('lineLayer');
+  const wrap = document.querySelector('.wrap');
+  svg.setAttribute('width', wrap.clientWidth);
+  svg.setAttribute('height', wrap.clientHeight);
+  svg.innerHTML = '<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,10 L10,5 z" fill="#475569"/></marker></defs>';
+  function link(fromEl, fromSide, toEl, toSide, label){
+    const a = pos(document.getElementById(fromEl), fromSide);
+    const b = pos(document.getElementById(toEl), toSide);
+    const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d', pathCurve(a,b));
+    p.setAttribute('fill','none');
+    p.setAttribute('stroke','#475569');
+    p.setAttribute('stroke-width','2.2');
+    p.setAttribute('marker-end','url(#arrow)');
+    svg.appendChild(p);
+    if(label){
+      const midx = (a.x+b.x)/2, midy=(a.y+b.y)/2 - 6;
+      const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x', midx); t.setAttribute('y', midy);
+      t.setAttribute('text-anchor','middle');
+      t.setAttribute('font-size','12');
+      t.setAttribute('fill','#475569');
+      t.textContent = label;
+      svg.appendChild(t);
+    }
+  }
+  // Main flow (horizontal then vertical where needed)
+  link('webapp','right','upload','left','Upload → presigned URL');
+  link('upload','right','blob','left','PUT to Blob');
+  link('blob','bottom','eventgrid','bottom','BlobCreated');
+  link('eventgrid','bottom','queue','top','enqueue');
+  link('queue','bottom','worker','top','dequeue');
+  link('worker','right','docint','left','process');
+  link('docint','bottom','json','top','write JSON');
+  link('json','bottom','db','top','persist');
+  link('worker','bottom','webhooks','top','status');
+  link('webhooks','right','custstore','left','webhook/callback');
+}
+window.addEventListener('load', draw);
+window.addEventListener('resize', draw);
+</script>
+</body>
+</html>
